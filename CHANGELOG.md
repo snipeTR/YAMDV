@@ -25,6 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A wikilink to a name with an unknown extension (for example `[[setup.exe]]`) now looks for
   `setup.exe.md` and reports "link not found" instead of the blocked-file dialog.
 
+### Security
+- xtask (dev tool, not in the product): `serde_json` `=1.0.156` (RUSTSEC-2026-0659) and
+  `serde` / `serde_core` 1.0.230 (1.0.229 was yanked), so `cargo deny check` passes again.
+
 ### Known issues
 - `yamdv.exe` is still over the 3,600,000 B size budget (tracked in #3).
 

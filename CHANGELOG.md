@@ -26,7 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `setup.exe.md` and reports "link not found" instead of the blocked-file dialog.
 
 ### Security
-- xtask (dev tool, not in the product): `serde_json` `=1.0.156` (RUSTSEC-2026-0659) and
+- xtask (dev tool, not in the product): `serde_json` `=1.0.157` (RUSTSEC-2026-0659, -0649, -0650) and
   `serde` / `serde_core` 1.0.230 (1.0.229 was yanked), so `cargo deny check` passes again.
 
 ### Known issues

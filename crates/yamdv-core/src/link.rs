@@ -253,9 +253,11 @@ pub fn classify(dest: &str, wiki: bool) -> Target {
         if page.is_empty() {
             return frag.map_or(Target::Blocked, Target::Anchor);
         }
-        let has_ext = page
-            .rsplit_once('.')
-            .is_some_and(|(_, e)| !e.is_empty() && e.len() <= 8 && !e.contains(['/', '\\', ' ']));
+        // Only a known extension counts: `[[Release 1.2]]` is the page `Release 1.2.md`.
+        let has_ext = page.rsplit_once('.').is_some_and(|(_, e)| {
+            let e = e.to_ascii_lowercase();
+            MARKDOWN_EXT.contains(&e.as_str()) || OPEN_ALLOWLIST.contains(&e.as_str())
+        });
         let path = if has_ext {
             page.to_string()
         } else {
@@ -452,6 +454,13 @@ mod tests {
             }
         );
         assert_eq!(classify("#Heading", true), Target::Anchor("Heading".into()));
+        assert_eq!(
+            classify("Release 1.2", true),
+            Target::Local {
+                path: "Release 1.2.md".into(),
+                fragment: None
+            }
+        );
         assert_eq!(classify("C:/x/y.md", false), Target::Blocked);
         assert_eq!(classify("c:\\x\\y.md", false), Target::Blocked);
     }

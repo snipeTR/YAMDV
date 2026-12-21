@@ -6,6 +6,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.5] - 2026-12-21
+
+### Fixed
+- Typing into a new or empty document in Live Edit (`F2`) now works. File ▸ New (`Ctrl+N`), the
+  toolbar **New** button and *Files ▸ New Markdown file* open in Live Edit, but an empty document
+  has no block to open, so keys were dropped until Split Edit (`F3`) was used once. The first
+  block now opens as soon as text is typed, and an empty page shows the caret. Driver test
+  `tests/driver/new-file-type.yds`.
+- Wikilinks whose name contains a dot, such as `[[Release 1.2]]`, now open `Release 1.2.md`
+  instead of reporting "link not found". A name keeps its own extension only when it is a
+  Markdown one or on the open allow-list; any other name gets `.md`.
+- A custom editor template no longer expands `{line}` or `{col}` written inside the file name:
+  `{file}` is substituted last, so `C:\notes\{line}.md` reaches the editor unchanged.
+- The toolbar unit tests expect the 13 default items added with the **New** button in 2.1.4.
+
+### Changed
+- A wikilink to a name with an unknown extension (for example `[[setup.exe]]`) now looks for
+  `setup.exe.md` and reports "link not found" instead of the blocked-file dialog.
+
+### Known issues
+- `yamdv.exe` is still over the 3,600,000 B size budget (tracked in #3).
+
 ## [2.1.4] - 2026-11-05
 
 ### Added

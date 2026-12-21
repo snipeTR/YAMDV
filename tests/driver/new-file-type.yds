@@ -1,0 +1,32 @@
+# Typing into an empty document in Live Edit (F2) without Split Edit: an existing empty file
+# (Files tab > New Markdown file…) and File > New (Ctrl+N). An empty document has no block to
+# open, so before the fix keys and characters were dropped until F3 was used once.
+write-file n1.tmp.md ""
+open n1.tmp.md
+wait-idle
+key f2
+wait-idle
+assert edit_mode == live
+type "x"
+sleep 300
+wait-idle
+assert buffer == "x"
+assert active_block == 0
+key ctrl+s
+sleep 300
+assert file == "x"
+key ctrl+n
+wait-idle
+assert edit_mode == live
+assert title contains Untitled
+type "Hello"
+sleep 300
+wait-idle
+assert buffer == "Hello"
+assert active_block == 0
+assert dirty == 1
+key enter
+type "World"
+sleep 300
+wait-idle
+assert buffer == "Hello\nWorld"

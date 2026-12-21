@@ -135,9 +135,11 @@ pub fn expand_template(tpl: &str, file: &str, line: u32, col: u32) -> Vec<String
     split_args(t)
         .into_iter()
         .map(|a| {
-            a.replace("{file}", file)
-                .replace("{line}", &line.to_string())
+            // `{file}` last: the file name is never scanned again, so a file named
+            // `{line}.md` stays as it is.
+            a.replace("{line}", &line.to_string())
                 .replace("{col}", &col.to_string())
+                .replace("{file}", file)
         })
         .collect()
 }
@@ -253,6 +255,10 @@ mod tests {
         let a = expand_template("--goto {file}:{line} -x", "C:\\a \" -evil.md", 7, 1);
         assert_eq!(a, vec!["--goto", "C:\\a \" -evil.md:7", "-x"]);
         assert_eq!(expand_template("", "f.md", 1, 1), vec!["f.md"]);
+        assert_eq!(
+            expand_template("{file}:{line}:{col}", "C:\\n\\{line}{col}.md", 12, 3),
+            vec!["C:\\n\\{line}{col}.md:12:3"]
+        );
         assert_eq!(
             editor_args(Editor::NotepadPp, "f", 3, 2),
             vec!["-n3", "-c2", "f"]

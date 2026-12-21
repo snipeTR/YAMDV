@@ -324,7 +324,7 @@ mod tests {
     #[test]
     fn defaults_parse_and_round_trip() {
         let d = parse(DEFAULT_ITEMS);
-        assert_eq!(d.len(), 12);
+        assert_eq!(d.len(), 13);
         assert_eq!(join(&d), DEFAULT_ITEMS);
         assert_eq!(
             yamdv_core::settings::def("toolbar.items").map(|d| d.default),
@@ -339,7 +339,7 @@ mod tests {
         assert!(!t.contains(&f));
         assert_eq!(toggle(&t, f).last(), Some(&f));
         let up = move_by(&d, f, true);
-        assert_eq!(up[2], f);
+        assert_eq!(up[3], f);
         assert_eq!(move_by(&d, d[0], true), d);
         assert_eq!(move_to(&d, f, 0)[0], f);
         assert_eq!(move_to(&d, index("bold").unwrap(), 0), d);
@@ -401,14 +401,14 @@ mod tests {
         let d = parse(DEFAULT_ITEMS);
         let wide = layout(&d, 1000.0);
         assert!(wide.overflow.is_empty() && wide.more.is_none());
-        assert_eq!(wide.buttons.len(), 12);
+        assert_eq!(wide.buttons.len(), 13);
         assert_eq!(wide.seps.len(), 5, "6 groups");
         assert_eq!(wide.buttons[0], (d[0], PAD));
         let narrow = layout(&d, 200.0);
         assert!(!narrow.overflow.is_empty());
         let more = narrow.more.unwrap();
         assert!(narrow.buttons.iter().all(|(_, x)| x + BTN <= more));
-        assert_eq!(narrow.buttons.len() + narrow.overflow.len(), 12);
+        assert_eq!(narrow.buttons.len() + narrow.overflow.len(), 13);
         let edit = shown(&parse("bold,find"), false);
         assert_eq!(edit, vec![index("find").unwrap()]);
         assert_eq!(shown(&parse("bold,find"), true).len(), 2);

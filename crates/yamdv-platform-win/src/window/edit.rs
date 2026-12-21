@@ -319,13 +319,24 @@ impl Win {
         }
     }
 
-    /// Keys/chars go to the editor: F3, or F2 with an active block.
+    /// Keys/chars go to the editor: F3, or F2 with an active block. An empty document in F2
+    /// (File ▸ New, a new or empty file) has no block to open yet: typing goes straight into
+    /// the buffer and the first block opens as soon as it exists (`live_after_edit`).
     pub(super) fn typing(&self) -> bool {
-        self.edit().is_some_and(|e| match e.mode {
+        let View::Doc(d) = &self.view else {
+            return false;
+        };
+        d.edit.as_deref().is_some_and(|e| match e.mode {
             Some(Mode::Split) => true,
-            Some(Mode::Live) => e.active.is_some(),
+            Some(Mode::Live) => e.active.is_some() || d.content.is_empty(),
             None => false,
         })
+    }
+
+    /// F2 on an empty document: no block is open, the caret waits where the first one starts.
+    fn live_empty(&self) -> bool {
+        matches!(&self.view, View::Doc(d) if d.content.is_empty()
+            && d.edit.as_deref().is_some_and(|e| e.mode == Some(Mode::Live) && e.active.is_none()))
     }
 
     /// (editor pane, preview, splitter) in Split Edit.
@@ -1020,7 +1031,16 @@ impl Win {
         })();
         match inside {
             None => {
+                let was_empty = self.live_empty();
                 self.sync_preview(sh);
+                // The first text typed into an empty document made its first block: open it,
+                // so the user keeps typing in place (File ▸ New starts in F2).
+                if was_empty
+                    && let Some(c) = self.edit().map(|e| e.ed.caret())
+                    && let Some(bi) = self.block_of(c)
+                {
+                    self.enter_block(sh, bi, c);
+                }
                 return;
             }
             Some(false) => {
@@ -1150,6 +1170,15 @@ impl Win {
                 ))
             }
             Mode::Live => {
+                if self.live_empty() {
+                    // Empty document: a caret at the start of the text column.
+                    let View::Doc(d) = &self.view else {
+                        return None;
+                    };
+                    let (cx, _) = self.col(sh);
+                    let top = (d.viewer.block_top(&d.content, 0) - d.viewer.scroll) as f32;
+                    return Some(Rect::new(cx, top, 1.5, sh.m.pitch()));
+                }
                 let (ox, oy, p) = self.live_para(sh)?;
                 let map = p.map.as_ref()?;
                 let r = p
@@ -2754,11 +2783,14 @@ impl Win {
                 );
             }
             Some(Mode::Live) => {
-                let Some((ox, oy, p)) = self.live_para(sh) else {
+                let para = self.live_para(sh);
+                if para.is_none() && !self.live_empty() {
                     return;
-                };
+                }
                 let s = e.ed.selection();
-                if !s.is_empty() {
+                if let Some((ox, oy, p)) = para
+                    && !s.is_empty()
+                {
                     let sel_alpha = f32::from(pal.selection_alpha_pct) / 100.0;
                     let r = u32::try_from(s.start).unwrap_or(0)..u32::try_from(s.end).unwrap_or(0);
                     for rr in yamdv_layout::viewer::selection_rects(p, &r) {
